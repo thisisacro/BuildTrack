@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}New Task{% endblock %}
+
+{% block content %}
+<div class="bt-page">
+  <div class="bt-page-header">
+    <div>
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+                  color:var(--bt-steel);margin-bottom:4px;">
+        <a href="{{ url_for('manager') }}" style="color:var(--bt-orange);text-decoration:none;">← Back to Dashboard</a>
+      </div>
+      <h1><i class="bi bi-plus-square me-2" style="color:var(--bt-orange);"></i>Create New Task</h1>
+      <p class="sub">Assign a new task to a project and supervisor.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="bt-panel">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-pencil me-2"></i>Task Details</h5>
+        </div>
+        <div class="bt-panel-body">
+          <form method="POST" action="{{ url_for('add_task') }}">
+
+            <div class="mb-3">
+              <label class="bt-form-label" for="project_id">Project *</label>
+              <select class="form-select" id="project_id" name="project_id" required>
+                <option value="" disabled selected>— Select a project —</option>
+                {% for project in projects %}
+                <option value="{{ project.project_id }}">{{ project.project_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="bt-form-label" for="task_category">Task Category *</label>
+              <input type="text" class="form-control" id="task_category" name="task_category"
+                     placeholder="e.g. Foundation, Structural Steel, Electrical…" required />
+            </div>
+
+            <div class="mb-3">
+              <label class="bt-form-label" for="task_description">Task Description *</label>
+              <textarea class="form-control" id="task_description" name="task_description"
+                        rows="3" placeholder="Describe the scope of work for this task…" required></textarea>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-8">
+                <label class="bt-form-label" for="assigned_supervisor_id">Assign Supervisor *</label>
+                <select class="form-select" id="assigned_supervisor_id" name="assigned_supervisor_id" required>
+                  <option value="" disabled selected>— Select supervisor —</option>
+                  {% for sup in supervisors %}
+                  <option value="{{ sup.user_id }}">{{ sup.full_name }}</option>
+                  {% endfor %}
+                </select>
+                {% if not supervisors %}
+                <div class="text-muted-sm mt-1">No supervisors found on the platform.</div>
+                {% endif %}
+              </div>
+              <div class="col-md-4">
+                <label class="bt-form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                  <option value="Pending" selected>Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Blocked">Blocked</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn-bt-primary">
+                <i class="bi bi-plus-square me-1"></i> Create Task
+              </button>
+              <a href="{{ url_for('manager') }}" class="btn-bt-outline">Cancel</a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

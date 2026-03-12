@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Cost Analysis — {{ project.project_name }}{% endblock %}
+
+{% block content %}
+<div class="bt-page">
+
+  <!-- Page Header -->
+  <div class="bt-page-header">
+    <div>
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+                  color:var(--bt-steel);margin-bottom:4px;">
+        <a href="{{ url_for('manager') }}" style="color:var(--bt-orange);text-decoration:none;">
+          ← Back to Projects
+        </a>
+      </div>
+      <h1><i class="bi bi-graph-up-arrow me-2" style="color:var(--bt-orange);"></i>
+        Project Cost Analysis
+      </h1>
+      <p class="sub">
+        <strong>{{ project.project_name }}</strong> &mdash; {{ project.location }}
+        &nbsp;|&nbsp; Status: <span class="status-badge status-{{ project.status }}">{{ project.status }}</span>
+      </p>
+    </div>
+    <div style="text-align:right;font-size:0.72rem;color:var(--bt-steel);">
+      <div>Stored Procedure: <code style="font-size:0.72rem;">CalculateProjectCost({{ project.project_id }})</code></div>
+      <div class="mt-1">Start Date: <strong>{{ project.start_date }}</strong></div>
+    </div>
+  </div>
+
+  <!-- Cost Summary Cards -->
+  <div class="row g-3 mb-4">
+
+    <!-- Labor Cost -->
+    <div class="col-md-3">
+      <div class="stat-card" style="border-top-color:#0066CC;">
+        <div class="stat-label"><i class="bi bi-person-badge me-1"></i>Total Labor Cost</div>
+        <div class="stat-value" style="color:#0066CC;font-size:1.4rem;">
+          ${{ "{:,.2f}".format(cost.labor_cost or 0) }}
+        </div>
+        <div class="text-muted-sm mt-1">hours × hourly wage</div>
+      </div>
+    </div>
+
+    <!-- Material Cost -->
+    <div class="col-md-3">
+      <div class="stat-card" style="border-top-color:#D4820F;">
+        <div class="stat-label"><i class="bi bi-boxes me-1"></i>Total Material Cost</div>
+        <div class="stat-value" style="color:#D4820F;font-size:1.4rem;">
+          ${{ "{:,.2f}".format(cost.material_cost or 0) }}
+        </div>
+        <div class="text-muted-sm mt-1">qty used × unit cost</div>
+      </div>
+    </div>
+
+    <!-- Total Spent -->
+    <div class="col-md-3">
+      <div class="stat-card" style="border-top-color:var(--bt-orange);">
+        <div class="stat-label"><i class="bi bi-cash-stack me-1"></i>Total Spent</div>
+        <div class="stat-value" style="font-size:1.4rem;">
+          ${{ "{:,.2f}".format(cost.total_cost or 0) }}
+        </div>
+        <div class="text-muted-sm mt-1">labor + materials</div>
+      </div>
+    </div>
+
+    <!-- Budget Remaining -->
+    {% set remaining = project.total_budget - (cost.total_cost or 0) %}
+    {% set pct_used = [(((cost.total_cost or 0) / project.total_budget * 100) if project.total_budget > 0 else 0), 100] | min %}
+    <div class="col-md-3">
+      <div class="stat-card"
+           style="border-top-color:{% if remaining < 0 %}var(--bt-danger){% elif pct_used > 80 %}var(--bt-warning){% else %}var(--bt-success){% endif %};">
+        <div class="stat-label">
+          <i class="bi bi-wallet2 me-1"></i>
+          {% if remaining >= 0 %}Budget Remaining{% else %}Budget Overrun{% endif %}
+        </div>
+        <div class="stat-value"
+             style="font-size:1.4rem;color:{% if remaining < 0 %}var(--bt-danger){% elif pct_used > 80 %}var(--bt-warning){% else %}var(--bt-success){% endif %};">
+          {% if remaining >= 0 %}${{ "{:,.2f}".format(remaining) }}{% else %}−${{ "{:,.2f}".format(remaining | abs) }}{% endif %}
+        </div>
+        <div class="text-muted-sm mt-1">Budget: ${{ "{:,.0f}".format(project.total_budget) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget utilization bar -->
+  <div class="bt-panel mb-4">
+    <div class="bt-panel-body" style="padding:16px 20px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:0.78rem;font-weight:600;color:var(--bt-navy);">Budget Utilisation</span>
+        <span class="mono" style="font-size:0.78rem;font-weight:700;
+              color:{% if pct_used > 100 %}var(--bt-danger){% elif pct_used > 80 %}var(--bt-warning){% else %}var(--bt-success){% endif %};">
+          {{ "%.1f"|format(pct_used) }}%
+        </span>
+      </div>
+      <div class="budget-bar-wrap" style="height:14px;border-radius:3px;">
+        <div class="budget-bar-fill"
+             style="width:{{ pct_used }}%;height:14px;border-radius:3px;
+                    background:{% if pct_used > 100 %}var(--bt-danger){% elif pct_used > 80 %}var(--bt-warning){% else %}var(--bt-success){% endif %};">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:0.72rem;color:var(--bt-steel);">
+        <span>$0</span>
+        <span>Budget: ${{ "{:,.0f}".format(project.total_budget) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost Breakdown Table -->
+  <div class="bt-panel">
+    <div class="bt-panel-header">
+      <h5><i class="bi bi-receipt me-2"></i>Detailed Cost Breakdown — All Work Logs</h5>
+      <span style="font-size:.72rem;opacity:.65;">{{ logs_breakdown | length }} entries</span>
+    </div>
+
+    {% if logs_breakdown %}
+    <div class="table-scroll">
+      <table class="bt-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Worker</th>
+            <th>Task Category</th>
+            <th>Description</th>
+            <th style="text-align:right;">Hours</th>
+            <th style="text-align:right;">Rate</th>
+            <th style="text-align:right;">Labor $</th>
+            <th>Material</th>
+            <th style="text-align:right;">Qty</th>
+            <th style="text-align:right;">Mat $</th>
+            <th style="text-align:right;">Row Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set ns = namespace(total_labor=0, total_mat=0) %}
+          {% for row in logs_breakdown %}
+          {% set ns.total_labor = ns.total_labor + (row.labor_cost or 0) %}
+          {% set ns.total_mat = ns.total_mat + (row.mat_cost or 0) %}
+          <tr>
+            <td class="mono" style="font-size:0.78rem;white-space:nowrap;">{{ row.log_date }}</td>
+            <td style="font-size:0.82rem;font-weight:600;">{{ row.worker_name }}</td>
+            <td>
+              <span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;
+                           letter-spacing:.04em;color:var(--bt-orange);">{{ row.task_category }}</span>
+            </td>
+            <td style="font-size:0.78rem;max-width:180px;color:var(--bt-text-mid);">
+              {{ row.task_description | truncate(55, true, '…') }}
+            </td>
+            <td class="mono" style="text-align:right;font-weight:600;">{{ "%.2f"|format(row.hours_worked) }}</td>
+            <td class="mono" style="text-align:right;font-size:0.78rem;color:var(--bt-steel);">
+              ${{ "%.2f"|format(row.hourly_wage) }}
+            </td>
+            <td class="mono" style="text-align:right;color:#0047AB;font-weight:600;">
+              ${{ "%.2f"|format(row.labor_cost or 0) }}
+            </td>
+            <td style="font-size:0.78rem;">
+              {% if row.material_name %}{{ row.material_name | truncate(22, true, '…') }}
+              {% else %}<span style="color:var(--bt-steel);">—</span>{% endif %}
+            </td>
+            <td class="mono" style="text-align:right;font-size:0.78rem;">
+              {% if row.material_quantity_used %}{{ "%.2f"|format(row.material_quantity_used) }}{% else %}—{% endif %}
+            </td>
+            <td class="mono" style="text-align:right;color:#8B5E00;font-size:0.78rem;">
+              {% if row.mat_cost and row.mat_cost > 0 %}${{ "%.2f"|format(row.mat_cost) }}{% else %}—{% endif %}
+            </td>
+            <td class="mono" style="text-align:right;font-weight:700;color:var(--bt-navy);">
+              ${{ "%.2f"|format((row.labor_cost or 0) + (row.mat_cost or 0)) }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="background:var(--bt-navy);color:#fff;">
+            <td colspan="6" style="padding:10px 12px;font-size:0.78rem;font-weight:700;
+                                   text-transform:uppercase;letter-spacing:.06em;">
+              TOTALS (Stored Procedure Result)
+            </td>
+            <td class="mono" style="text-align:right;font-weight:700;color:#90D0FF;padding:10px 12px;">
+              ${{ "{:,.2f}".format(cost.labor_cost or 0) }}
+            </td>
+            <td colspan="2" style="padding:10px 12px;"></td>
+            <td class="mono" style="text-align:right;font-weight:700;color:#FFD87A;padding:10px 12px;">
+              ${{ "{:,.2f}".format(cost.material_cost or 0) }}
+            </td>
+            <td class="mono" style="text-align:right;font-weight:700;color:var(--bt-yellow);
+                                    font-size:0.95rem;padding:10px 12px;">
+              ${{ "{:,.2f}".format(cost.total_cost or 0) }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-clipboard2-data d-block"></i>
+      No work logs have been submitted for this project yet.
+      <br><span class="text-muted-sm">Workers must log activity against tasks in this project.</span>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div><!-- /bt-page -->
+{% endblock %}

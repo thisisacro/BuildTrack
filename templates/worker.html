@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Worker Dashboard{% endblock %}
+
+{% block content %}
+<div class="bt-page">
+
+  <!-- Page Header -->
+  <div class="bt-page-header">
+    <div>
+      <h1><i class="bi bi-pencil-square me-2" style="color:var(--bt-orange);"></i>Log Work Activity</h1>
+      <p class="sub">Submit a new work entry for the current session, {{ session.get('full_name') }}.</p>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:0.72rem;color:var(--bt-text-mid);text-transform:uppercase;letter-spacing:.06em;">Today</div>
+      <div class="text-mono" style="font-size:1rem;font-weight:600;color:var(--bt-navy);">{{ today }}</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Left: Work Log Form ──────────────────────────── -->
+    <div class="col-lg-5">
+      <div class="bt-panel">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-plus-lg me-2"></i>New Work Log Entry</h5>
+        </div>
+        <div class="bt-panel-body">
+          <form method="POST" action="{{ url_for('worker') }}" id="logForm">
+
+            <!-- Task Selection -->
+            <div class="mb-3">
+              <label class="bt-form-label" for="task_id">
+                <i class="bi bi-list-task me-1"></i>Task / Activity *
+              </label>
+              <select class="form-select" id="task_id" name="task_id" required>
+                <option value="" disabled selected>— Select a task —</option>
+                {% for task in tasks %}
+                <option value="{{ task.task_id }}">
+                  [{{ task.project_name | truncate(20, true, '…') }}] {{ task.task_category }} — {{ task.task_description | truncate(50, true, '…') }}
+                </option>
+                {% endfor %}
+              </select>
+              {% if not tasks %}
+              <div class="text-muted-sm mt-1"><i class="bi bi-info-circle me-1"></i>No open tasks available.</div>
+              {% endif %}
+            </div>
+
+            <!-- Hours Worked -->
+            <div class="mb-3">
+              <label class="bt-form-label" for="hours_worked">
+                <i class="bi bi-clock me-1"></i>Hours Worked *
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                id="hours_worked"
+                name="hours_worked"
+                min="0.25"
+                max="24"
+                step="0.25"
+                placeholder="e.g. 8.0"
+                required
+              />
+              <div class="text-muted-sm mt-1">Minimum 0.25 hr (15 min). Max 24 hrs.</div>
+            </div>
+
+            <!-- Log Date -->
+            <div class="mb-3">
+              <label class="bt-form-label" for="log_date">
+                <i class="bi bi-calendar3 me-1"></i>Work Date *
+              </label>
+              <input
+                type="date"
+                class="form-control"
+                id="log_date"
+                name="log_date"
+                value="{{ today }}"
+                max="{{ today }}"
+                required
+              />
+            </div>
+
+            <hr style="border-color:var(--bt-border);margin:20px 0;" />
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--bt-steel);margin-bottom:14px;">
+              Material Usage (Optional)
+            </div>
+
+            <!-- Material Selection -->
+            <div class="mb-3">
+              <label class="bt-form-label" for="material_used_id">
+                <i class="bi bi-boxes me-1"></i>Material Used
+              </label>
+              <select class="form-select" id="material_used_id" name="material_used_id">
+                <option value="">— No material used —</option>
+                {% for mat in materials %}
+                <option value="{{ mat.material_id }}"
+                        data-stock="{{ mat.quantity_in_stock }}"
+                        data-unit="{{ mat.unit_cost }}">
+                  {{ mat.material_name }} (Stock: {{ "%.1f"|format(mat.quantity_in_stock) }} | ${{ "%.2f"|format(mat.unit_cost) }}/unit)
+                </option>
+                {% endfor %}
+              </select>
+              {% if not materials %}
+              <div class="text-muted-sm mt-1"><i class="bi bi-exclamation-triangle me-1"></i>All materials are out of stock.</div>
+              {% endif %}
+            </div>
+
+            <!-- Material Quantity -->
+            <div class="mb-4" id="qtyWrapper" style="display:none;">
+              <label class="bt-form-label" for="material_quantity_used">
+                <i class="bi bi-123 me-1"></i>Quantity Used
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                id="material_quantity_used"
+                name="material_quantity_used"
+                min="0.01"
+                step="0.01"
+                placeholder="Enter quantity"
+              />
+              <div class="text-muted-sm mt-1" id="stockInfo"></div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-bt-primary w-100">
+              <i class="bi bi-send-fill me-2"></i>Submit Work Log
+            </button>
+
+          </form>
+        </div>
+      </div><!-- /bt-panel -->
+    </div><!-- /col -->
+
+    <!-- ── Right: Recent Logs ───────────────────────────── -->
+    <div class="col-lg-7">
+      <div class="bt-panel">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-clock-history me-2"></i>My Recent Submissions</h5>
+          <span style="font-size:0.72rem;opacity:.65;">Last 20 entries</span>
+        </div>
+
+        {% if recent_logs %}
+        <div class="table-scroll">
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Task</th>
+                <th>Hours</th>
+                <th>Material</th>
+                <th>Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in recent_logs %}
+              <tr>
+                <td class="mono" style="white-space:nowrap;">{{ log.log_date }}</td>
+                <td style="max-width:130px;">
+                  <span style="font-weight:600;color:var(--bt-navy);">{{ log.project_name }}</span>
+                </td>
+                <td style="max-width:160px;">
+                  <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;
+                               letter-spacing:.04em;color:var(--bt-orange);">{{ log.task_category }}</span><br>
+                  <span style="font-size:0.78rem;color:var(--bt-text-mid);">
+                    {{ log.task_description | truncate(55, true, '…') }}
+                  </span>
+                </td>
+                <td class="mono" style="text-align:right;font-weight:600;">{{ "%.2f"|format(log.hours_worked) }}</td>
+                <td style="font-size:0.78rem;">
+                  {% if log.material_name %}{{ log.material_name }}{% else %}
+                  <span style="color:var(--bt-steel);">—</span>{% endif %}
+                </td>
+                <td class="mono" style="text-align:right;">
+                  {% if log.material_quantity_used %}{{ "%.2f"|format(log.material_quantity_used) }}{% else %}—{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox d-block"></i>
+          No work logs submitted yet.<br>
+          <span class="text-muted-sm">Use the form to submit your first entry.</span>
+        </div>
+        {% endif %}
+
+      </div><!-- /bt-panel -->
+    </div><!-- /col -->
+
+  </div><!-- /row -->
+</div><!-- /bt-page -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const matSelect  = document.getElementById('material_used_id');
+  const qtyWrapper = document.getElementById('qtyWrapper');
+  const qtyInput   = document.getElementById('material_quantity_used');
+  const stockInfo  = document.getElementById('stockInfo');
+
+  matSelect.addEventListener('change', function () {
+    const opt = this.options[this.selectedIndex];
+    if (this.value) {
+      qtyWrapper.style.display = 'block';
+      const stock = parseFloat(opt.dataset.stock);
+      const cost  = parseFloat(opt.dataset.unit);
+      stockInfo.innerHTML =
+        `Available: <strong>${stock.toFixed(2)} units</strong> &nbsp;|&nbsp; Unit cost: <strong>$${cost.toFixed(2)}</strong>`;
+      qtyInput.max = stock;
+      qtyInput.required = true;
+    } else {
+      qtyWrapper.style.display = 'none';
+      qtyInput.required = false;
+      qtyInput.value = '';
+    }
+  });
+
+  // Client-side validation: warn if qty > stock
+  document.getElementById('logForm').addEventListener('submit', function (e) {
+    const opt = matSelect.options[matSelect.selectedIndex];
+    if (matSelect.value && qtyInput.value) {
+      const stock = parseFloat(opt.dataset.stock);
+      if (parseFloat(qtyInput.value) > stock) {
+        e.preventDefault();
+        alert('Quantity exceeds available stock (' + stock.toFixed(2) + ' units). Please adjust.');
+      }
+    }
+  });
+</script>
+{% endblock %}

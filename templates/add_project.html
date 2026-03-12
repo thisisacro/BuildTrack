@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}New Project{% endblock %}
+
+{% block content %}
+<div class="bt-page">
+  <div class="bt-page-header">
+    <div>
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+                  color:var(--bt-steel);margin-bottom:4px;">
+        <a href="{{ url_for('manager') }}" style="color:var(--bt-orange);text-decoration:none;">← Back to Dashboard</a>
+      </div>
+      <h1><i class="bi bi-folder-plus me-2" style="color:var(--bt-orange);"></i>Create New Project</h1>
+      <p class="sub">Add a new construction project to the platform.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="bt-panel">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-pencil me-2"></i>Project Details</h5>
+        </div>
+        <div class="bt-panel-body">
+          <form method="POST" action="{{ url_for('add_project') }}">
+
+            <div class="mb-3">
+              <label class="bt-form-label" for="project_name">Project Name *</label>
+              <input type="text" class="form-control" id="project_name" name="project_name"
+                     placeholder="e.g. Eastside Highway Bridge Expansion" required />
+            </div>
+
+            <div class="mb-3">
+              <label class="bt-form-label" for="location">Location *</label>
+              <input type="text" class="form-control" id="location" name="location"
+                     placeholder="e.g. Oakland County, MI" required />
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="bt-form-label" for="start_date">Start Date *</label>
+                <input type="date" class="form-control" id="start_date" name="start_date"
+                       value="{{ today }}" required />
+              </div>
+              <div class="col-md-6">
+                <label class="bt-form-label" for="status">Initial Status *</label>
+                <select class="form-select" id="status" name="status" required>
+                  <option value="Planning" selected>Planning</option>
+                  <option value="Active">Active</option>
+                  <option value="On Hold">On Hold</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="bt-form-label" for="total_budget">Total Budget (USD) *</label>
+              <div style="position:relative;">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);
+                             color:var(--bt-text-mid);font-weight:600;">$</span>
+                <input type="number" class="form-control" id="total_budget" name="total_budget"
+                       min="0" step="1000" placeholder="500000"
+                       style="padding-left:22px;" required />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn-bt-primary">
+                <i class="bi bi-folder-plus me-1"></i> Create Project
+              </button>
+              <a href="{{ url_for('manager') }}" class="btn-bt-outline">Cancel</a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

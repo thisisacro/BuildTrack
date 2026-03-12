@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="bt-page">
+
+  <!-- Page Header -->
+  <div class="bt-page-header">
+    <div>
+      <h1><i class="bi bi-kanban me-2" style="color:var(--bt-orange);"></i>Manager Dashboard</h1>
+      <p class="sub">Full project portfolio overview, cost analysis, and platform health.</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a href="{{ url_for('add_project') }}" class="btn-bt-primary">
+        <i class="bi bi-plus-lg me-1"></i> New Project
+      </a>
+      <a href="{{ url_for('add_task') }}" class="btn-bt-outline">
+        <i class="bi bi-plus-square me-1"></i> New Task
+      </a>
+    </div>
+  </div>
+
+  <!-- Platform Stats -->
+  {% if platform_stats %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2">
+      <div class="stat-card">
+        <div class="stat-label">Total Projects</div>
+        <div class="stat-value">{{ platform_stats.total_projects or 0 }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="stat-card" style="border-top-color:#1E8A5C;">
+        <div class="stat-label">Active Projects</div>
+        <div class="stat-value" style="color:#1E8A5C;">{{ platform_stats.active_projects or 0 }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="stat-card" style="border-top-color:#0066CC;">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value" style="color:#0066CC;">{{ platform_stats.total_tasks or 0 }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="stat-card" style="border-top-color:#6C8AA0;">
+        <div class="stat-label">Work Log Entries</div>
+        <div class="stat-value" style="color:#243B55;">{{ platform_stats.total_logs or 0 }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="stat-card" style="border-top-color:#D4820F;">
+        <div class="stat-label">Total Hours Logged</div>
+        <div class="stat-value" style="color:#D4820F;">{{ "%.0f"|format(platform_stats.total_hours or 0) }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="stat-card" style="border-top-color:#7B3FA0;">
+        <div class="stat-label">Workers on Platform</div>
+        <div class="stat-value" style="color:#7B3FA0;">{{ platform_stats.worker_count or 0 }}</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+
+    <!-- ── Projects Table (main panel) ─────────────────── -->
+    <div class="col-xl-8">
+      <div class="bt-panel">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-folder2-open me-2"></i>All Projects</h5>
+          <span style="font-size:.72rem;opacity:.65;">{{ projects | length }} project(s)</span>
+        </div>
+
+        {% if projects %}
+        <div class="table-scroll">
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Project Name</th>
+                <th>Location</th>
+                <th>Start Date</th>
+                <th>Status</th>
+                <th style="text-align:right;">Budget</th>
+                <th style="text-align:center;">Tasks</th>
+                <th style="text-align:center;">Logs</th>
+                <th style="text-align:center;">Cost Analysis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for project in projects %}
+              <tr>
+                <td class="mono" style="color:var(--bt-steel);font-size:0.78rem;">{{ project.project_id }}</td>
+                <td style="max-width:180px;">
+                  <div style="font-weight:700;color:var(--bt-navy);font-size:0.84rem;">
+                    {{ project.project_name }}
+                  </div>
+                </td>
+                <td style="font-size:0.78rem;color:var(--bt-text-mid);">{{ project.location }}</td>
+                <td class="mono" style="font-size:0.78rem;white-space:nowrap;">{{ project.start_date }}</td>
+                <td><span class="status-badge status-{{ project.status }}">{{ project.status }}</span></td>
+                <td class="mono" style="text-align:right;font-weight:600;">
+                  ${{ "{:,.0f}".format(project.total_budget) }}
+                </td>
+                <td class="mono" style="text-align:center;">
+                  <span style="background:var(--bt-offwhite);border:1px solid var(--bt-border);
+                               padding:2px 8px;border-radius:2px;font-size:0.78rem;">
+                    {{ project.task_count }}
+                  </span>
+                </td>
+                <td class="mono" style="text-align:center;">
+                  <span style="background:var(--bt-offwhite);border:1px solid var(--bt-border);
+                               padding:2px 8px;border-radius:2px;font-size:0.78rem;">
+                    {{ project.log_count }}
+                  </span>
+                </td>
+                <td style="text-align:center;">
+                  <a href="{{ url_for('project_cost', project_id=project.project_id) }}"
+                     class="btn-bt-primary"
+                     style="font-size:0.73rem;padding:4px 12px;white-space:nowrap;">
+                    <i class="bi bi-graph-up me-1"></i>View Cost
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-folder-x d-block"></i>
+          No projects found.<br>
+          <a href="{{ url_for('add_project') }}" style="color:var(--bt-orange);font-size:0.82rem;">Create your first project →</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ── Right column ─────────────────────────────────── -->
+    <div class="col-xl-4">
+
+      <!-- Material Stock -->
+      <div class="bt-panel mb-4">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-boxes me-2"></i>Material Inventory</h5>
+        </div>
+        {% if materials %}
+        <div class="bt-panel-body" style="padding:0;">
+          {% for mat in materials %}
+          <div style="padding:12px 18px;border-bottom:1px solid var(--bt-border);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+              <span style="font-size:0.81rem;font-weight:600;color:var(--bt-navy);">{{ mat.material_name }}</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--bt-text-mid);">
+                {{ "%.1f"|format(mat.quantity_in_stock) }} units
+              </span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:0.72rem;color:var(--bt-steel);">
+                ${{ "%.2f"|format(mat.unit_cost) }}/unit
+              </span>
+              <span style="font-size:0.72rem;color:var(--bt-success);font-weight:600;">
+                Value: ${{ "{:,.0f}".format(mat.stock_value) }}
+              </span>
+            </div>
+            <!-- Simple stock visual bar (relative to 5000 max for display) -->
+            {% set pct = [[(mat.quantity_in_stock / 5000 * 100) | round(1), 0] | max, 100] | min %}
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-fill"
+                   style="width:{{ pct }}%;
+                          background:{% if pct > 40 %}var(--bt-success){% elif pct > 15 %}var(--bt-warning){% else %}var(--bt-danger){% endif %};">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-boxes d-block"></i>No materials found.</div>
+        {% endif %}
+      </div>
+
+      <!-- Users Summary -->
+      <div class="bt-panel">
+        <div class="bt-panel-header">
+          <h5><i class="bi bi-people me-2"></i>Platform Users</h5>
+        </div>
+        {% if all_users %}
+        <div class="table-scroll">
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th style="text-align:right;">Wage/hr</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in all_users %}
+              <tr>
+                <td style="font-size:0.82rem;font-weight:600;">{{ user.full_name }}</td>
+                <td><span class="status-badge"
+                          style="{% if user.role == 'Manager' %}background:#FDDBC7;color:#7D2A00;{% elif user.role == 'Supervisor' %}background:#FFF3CD;color:#856404;{% else %}background:#E2E3E5;color:#3D3D3D;{% endif %}">
+                  {{ user.role }}
+                </span></td>
+                <td class="mono" style="text-align:right;font-size:0.8rem;">
+                  ${{ "%.2f"|format(user.hourly_wage) }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-people d-block"></i>No users found.</div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /bt-page -->
+{% endblock %}

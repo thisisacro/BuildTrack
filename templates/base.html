@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BuildTrack{% endblock %} — Civil Construction Logger</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Design System ─────────────────────────────────── */
+    :root {
+      --bt-orange:     #E8581A;
+      --bt-orange-dk:  #C24610;
+      --bt-yellow:     #F5C842;
+      --bt-navy:       #0F1C2E;
+      --bt-navy-mid:   #1A2F48;
+      --bt-navy-lt:    #243B55;
+      --bt-slate:      #3E5468;
+      --bt-steel:      #6C8AA0;
+      --bt-mist:       #B8CEDD;
+      --bt-offwhite:   #F3F6F9;
+      --bt-border:     #D1DCE6;
+      --bt-text:       #1A2734;
+      --bt-text-mid:   #4A6070;
+      --bt-success:    #1E8A5C;
+      --bt-danger:     #C0392B;
+      --bt-warning:    #D4820F;
+      --font-main:     'IBM Plex Sans', sans-serif;
+      --font-mono:     'IBM Plex Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bt-offwhite);
+      color: var(--bt-text);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ────────────────────────────────────────── */
+    .bt-navbar {
+      background: var(--bt-navy);
+      border-bottom: 3px solid var(--bt-orange);
+      padding: 0;
+      min-height: 56px;
+    }
+    .bt-navbar .navbar-brand {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: #fff !important;
+      padding: 0 1.25rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-right: 1px solid var(--bt-navy-lt);
+    }
+    .bt-navbar .navbar-brand .brand-tag {
+      background: var(--bt-orange);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .bt-navbar .nav-link {
+      color: var(--bt-mist) !important;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0 1rem !important;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color .15s, background .15s;
+      letter-spacing: 0.02em;
+    }
+    .bt-navbar .nav-link:hover,
+    .bt-navbar .nav-link.active {
+      color: #fff !important;
+      background: var(--bt-navy-lt);
+    }
+    .bt-navbar .nav-item-right {
+      margin-left: auto;
+    }
+    .bt-navbar .user-pill {
+      background: var(--bt-navy-lt);
+      border-left: 1px solid var(--bt-slate);
+      padding: 0 1.25rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--bt-mist);
+    }
+    .bt-navbar .user-pill .role-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+    .role-badge.Manager    { background: var(--bt-orange);  color: #fff; }
+    .role-badge.Supervisor { background: var(--bt-yellow);  color: #1a1a1a; }
+    .role-badge.Worker     { background: var(--bt-steel);   color: #fff; }
+
+    .bt-navbar .btn-logout {
+      background: transparent;
+      border: 1px solid var(--bt-slate);
+      color: var(--bt-mist);
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 3px;
+      transition: all .15s;
+    }
+    .bt-navbar .btn-logout:hover {
+      background: var(--bt-danger);
+      border-color: var(--bt-danger);
+      color: #fff;
+    }
+
+    /* ── Page wrapper ──────────────────────────────────── */
+    .bt-page {
+      padding: 28px 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ── Page header ───────────────────────────────────── */
+    .bt-page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--bt-border);
+    }
+    .bt-page-header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--bt-navy);
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+    .bt-page-header .sub {
+      font-size: 0.8rem;
+      color: var(--bt-text-mid);
+      margin: 0;
+    }
+
+    /* ── Stat cards ────────────────────────────────────── */
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--bt-border);
+      border-top: 3px solid var(--bt-orange);
+      border-radius: 4px;
+      padding: 16px 20px;
+    }
+    .stat-card .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bt-text-mid);
+      margin-bottom: 6px;
+    }
+    .stat-card .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--bt-navy);
+      line-height: 1;
+    }
+    .stat-card .stat-icon {
+      font-size: 1.4rem;
+      opacity: 0.18;
+    }
+
+    /* ── Panel (card wrapper) ──────────────────────────── */
+    .bt-panel {
+      background: #fff;
+      border: 1px solid var(--bt-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .bt-panel-header {
+      background: var(--bt-navy);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bt-panel-header h5 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .bt-panel-body { padding: 20px; }
+
+    /* ── Tables ────────────────────────────────────────── */
+    .bt-table {
+      width: 100%;
+      font-size: 0.82rem;
+      border-collapse: collapse;
+    }
+    .bt-table thead th {
+      background: var(--bt-offwhite);
+      color: var(--bt-text-mid);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 9px 12px;
+      border-bottom: 2px solid var(--bt-border);
+      white-space: nowrap;
+    }
+    .bt-table tbody tr {
+      border-bottom: 1px solid var(--bt-border);
+      transition: background .1s;
+    }
+    .bt-table tbody tr:last-child { border-bottom: none; }
+    .bt-table tbody tr:hover { background: #F7FAFC; }
+    .bt-table td {
+      padding: 9px 12px;
+      vertical-align: middle;
+    }
+    .bt-table .mono { font-family: var(--font-mono); }
+
+    /* ── Status badges ─────────────────────────────────── */
+    .status-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+    .status-Active      { background: #D4EDDA; color: #155724; }
+    .status-Planning    { background: #D1ECF1; color: #0C5460; }
+    .status-Completed   { background: #E2E3E5; color: #383D41; }
+    .status-On\ Hold    { background: #FFF3CD; color: #856404; }
+    .status-In\ Progress{ background: #CCE5FF; color: #004085; }
+    .status-Pending     { background: #FFF3CD; color: #856404; }
+    .status-Blocked     { background: #F8D7DA; color: #721C24; }
+
+    /* ── Forms ─────────────────────────────────────────── */
+    .bt-form-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bt-text-mid);
+      margin-bottom: 5px;
+    }
+    .form-control, .form-select {
+      font-size: 0.84rem;
+      border-color: var(--bt-border);
+      border-radius: 3px;
+      padding: 7px 10px;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--bt-orange);
+      box-shadow: 0 0 0 2px rgba(232,88,26,.15);
+    }
+
+    /* ── Buttons ───────────────────────────────────────── */
+    .btn-bt-primary {
+      background: var(--bt-orange);
+      border: none;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 3px;
+      transition: background .15s;
+    }
+    .btn-bt-primary:hover { background: var(--bt-orange-dk); color: #fff; }
+
+    .btn-bt-outline {
+      background: transparent;
+      border: 1px solid var(--bt-border);
+      color: var(--bt-text-mid);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 3px;
+      transition: all .15s;
+    }
+    .btn-bt-outline:hover {
+      background: var(--bt-navy);
+      border-color: var(--bt-navy);
+      color: #fff;
+    }
+
+    .btn-bt-success {
+      background: var(--bt-success);
+      border: none;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 3px;
+      transition: background .15s;
+    }
+    .btn-bt-success:hover { background: #156946; color: #fff; }
+
+    /* ── Alerts ────────────────────────────────────────── */
+    .bt-alert {
+      padding: 10px 16px;
+      border-radius: 3px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .bt-alert-success { background: #D4EDDA; color: #155724; border-left: 3px solid #28A745; }
+    .bt-alert-danger  { background: #F8D7DA; color: #721C24; border-left: 3px solid #DC3545; }
+    .bt-alert-warning { background: #FFF3CD; color: #856404; border-left: 3px solid #FFC107; }
+    .bt-alert-info    { background: #D1ECF1; color: #0C5460; border-left: 3px solid #17A2B8; }
+
+    /* ── Budget bar ────────────────────────────────────── */
+    .budget-bar-wrap { background: var(--bt-border); border-radius: 2px; height: 6px; }
+    .budget-bar-fill { height: 6px; border-radius: 2px; transition: width .4s; }
+
+    /* ── Misc ──────────────────────────────────────────── */
+    .text-mono { font-family: var(--font-mono); }
+    .text-muted-sm { font-size: 0.75rem; color: var(--bt-text-mid); }
+    .empty-state {
+      text-align: center;
+      padding: 36px;
+      color: var(--bt-text-mid);
+    }
+    .empty-state i { font-size: 2rem; margin-bottom: 8px; opacity: 0.35; }
+    .divider-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bt-steel);
+    }
+
+    /* Scrollable table wrapper */
+    .table-scroll { overflow-x: auto; }
+  </style>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ────────────────────────────────────────────── -->
+<nav class="bt-navbar navbar navbar-expand-lg">
+  <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+    <i class="bi bi-building-gear"></i>
+    BuildTrack
+    <span class="brand-tag">v1.0</span>
+  </a>
+
+  {% if session.get('user_id') %}
+  <div class="d-flex align-items-center" style="flex:1;">
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav">
+        {% if session.get('role') == 'Worker' %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'worker' %}active{% endif %}"
+             href="{{ url_for('worker') }}">
+            <i class="bi bi-pencil-square"></i> Log Work
+          </a>
+        </li>
+        {% endif %}
+
+        {% if session.get('role') == 'Supervisor' %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'supervisor' %}active{% endif %}"
+             href="{{ url_for('supervisor') }}">
+            <i class="bi bi-list-task"></i> My Tasks
+          </a>
+        </li>
+        {% endif %}
+
+        {% if session.get('role') == 'Manager' %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'manager' %}active{% endif %}"
+             href="{{ url_for('manager') }}">
+            <i class="bi bi-kanban"></i> Projects
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'add_project' %}active{% endif %}"
+             href="{{ url_for('add_project') }}">
+            <i class="bi bi-plus-circle"></i> New Project
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'add_task' %}active{% endif %}"
+             href="{{ url_for('add_task') }}">
+            <i class="bi bi-plus-square"></i> New Task
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="user-pill ms-auto">
+      <i class="bi bi-person-circle" style="font-size:1rem;"></i>
+      <span>{{ session.get('full_name') }}</span>
+      <span class="role-badge {{ session.get('role') }}">{{ session.get('role') }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-logout ms-2">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</nav>
+
+<!-- ── Flash messages ──────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div style="max-width:1400px;margin:0 auto;padding:12px 32px 0;">
+    {% for category, message in messages %}
+    <div class="bt-alert bt-alert-{{ category }}">
+      {% if category == 'success' %}<i class="bi bi-check-circle-fill"></i>
+      {% elif category == 'danger' %}<i class="bi bi-exclamation-triangle-fill"></i>
+      {% elif category == 'warning' %}<i class="bi bi-exclamation-circle-fill"></i>
+      {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Main content ───────────────────────────────────────── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ────────────────────────────────────────────── -->
+<footer style="text-align:center;padding:24px;font-size:0.72rem;color:var(--bt-steel);border-top:1px solid var(--bt-border);margin-top:40px;">
+  BuildTrack &mdash; Civil Construction Activity Logger &copy; 2024
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

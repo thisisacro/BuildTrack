@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Supervisor Dashboard{% endblock %}
+
+{% block content %}
+<div class="bt-page">
+
+  <!-- Page Header -->
+  <div class="bt-page-header">
+    <div>
+      <h1><i class="bi bi-person-gear me-2" style="color:var(--bt-orange);"></i>Supervisor Dashboard</h1>
+      <p class="sub">Tasks assigned to you and work logs submitted by your team.</p>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  {% if stats %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Total Tasks</div>
+            <div class="stat-value">{{ stats.total_tasks or 0 }}</div>
+          </div>
+          <i class="bi bi-list-task stat-icon" style="color:var(--bt-orange);"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:#0066CC;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value" style="color:#0066CC;">{{ stats.active_tasks or 0 }}</div>
+          </div>
+          <i class="bi bi-activity stat-icon" style="color:#0066CC;"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:#1E8A5C;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" style="color:#1E8A5C;">{{ stats.done_tasks or 0 }}</div>
+          </div>
+          <i class="bi bi-check2-all stat-icon" style="color:#1E8A5C;"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-top-color:#6C8AA0;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Total Hours Logged</div>
+            <div class="stat-value" style="color:#243B55;">{{ "%.1f"|format(stats.total_hours or 0) }}</div>
+          </div>
+          <i class="bi bi-clock-history stat-icon" style="color:#6C8AA0;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Assigned Tasks Table ──────────────────────────── -->
+  <div class="bt-panel mb-4">
+    <div class="bt-panel-header">
+      <h5><i class="bi bi-list-task me-2"></i>My Assigned Tasks</h5>
+      <span style="font-size:.72rem;opacity:.65;">{{ tasks | length }} task(s)</span>
+    </div>
+
+    {% if tasks %}
+    <div class="table-scroll">
+      <table class="bt-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Project</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Logs</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+          <tr>
+            <td class="mono" style="color:var(--bt-steel);">{{ task.task_id }}</td>
+            <td style="max-width:140px;">
+              <div style="font-weight:600;color:var(--bt-navy);font-size:0.83rem;">{{ task.project_name }}</div>
+              <div style="font-size:0.72rem;color:var(--bt-text-mid);">{{ task.location }}</div>
+            </td>
+            <td>
+              <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;
+                           letter-spacing:.04em;color:var(--bt-orange);">
+                {{ task.task_category }}
+              </span>
+            </td>
+            <td style="max-width:260px;font-size:0.82rem;">{{ task.task_description }}</td>
+            <td>
+              <span class="status-badge status-{{ task.status }}">{{ task.status }}</span>
+            </td>
+            <td class="mono" style="text-align:center;">
+              <span style="background:var(--bt-offwhite);border:1px solid var(--bt-border);
+                           padding:2px 8px;border-radius:2px;font-size:0.78rem;">
+                {{ task.log_count }}
+              </span>
+            </td>
+            <td>
+              <form method="POST"
+                    action="{{ url_for('update_task_status', task_id=task.task_id) }}"
+                    style="display:flex;gap:6px;align-items:center;">
+                <select name="status" class="form-select form-select-sm"
+                        style="width:130px;font-size:0.78rem;">
+                  {% for s in ['Pending','In Progress','Completed','Blocked'] %}
+                  <option value="{{ s }}" {% if s == task.status %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn-bt-success">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-clipboard2-x d-block"></i>
+      No tasks have been assigned to you yet.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Recent Work Logs ──────────────────────────────── -->
+  <div class="bt-panel">
+    <div class="bt-panel-header">
+      <h5><i class="bi bi-journals me-2"></i>Recent Work Logs (My Tasks)</h5>
+      <span style="font-size:.72rem;opacity:.65;">Last 30 entries</span>
+    </div>
+
+    {% if recent_logs %}
+    <div class="table-scroll">
+      <table class="bt-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Worker</th>
+            <th>Project</th>
+            <th>Task</th>
+            <th style="text-align:right;">Hours</th>
+            <th style="text-align:right;">Labor Cost</th>
+            <th>Material</th>
+            <th style="text-align:right;">Qty</th>
+            <th style="text-align:right;">Mat. Cost</th>
+            <th style="text-align:right;">Entry Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+          {% set entry_total = (log.labor_cost or 0) + (log.material_cost or 0) %}
+          <tr>
+            <td class="mono" style="white-space:nowrap;font-size:0.78rem;">{{ log.log_date }}</td>
+            <td style="font-size:0.82rem;font-weight:600;">{{ log.worker_name }}</td>
+            <td style="font-size:0.78rem;color:var(--bt-navy);font-weight:600;">
+              {{ log.project_name | truncate(22, true, '…') }}
+            </td>
+            <td style="max-width:150px;">
+              <span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;
+                           letter-spacing:.04em;color:var(--bt-orange);">{{ log.task_category }}</span>
+            </td>
+            <td class="mono" style="text-align:right;font-weight:600;">{{ "%.2f"|format(log.hours_worked) }}</td>
+            <td class="mono" style="text-align:right;color:var(--bt-success);">
+              ${{ "%.2f"|format(log.labor_cost or 0) }}
+            </td>
+            <td style="font-size:0.78rem;">
+              {% if log.material_name %}{{ log.material_name | truncate(25, true, '…') }}
+              {% else %}<span style="color:var(--bt-steel);">—</span>{% endif %}
+            </td>
+            <td class="mono" style="text-align:right;font-size:0.78rem;">
+              {% if log.material_quantity_used %}{{ "%.2f"|format(log.material_quantity_used) }}{% else %}—{% endif %}
+            </td>
+            <td class="mono" style="text-align:right;color:#6C4A00;font-size:0.78rem;">
+              {% if log.material_cost %}${{ "%.2f"|format(log.material_cost) }}{% else %}—{% endif %}
+            </td>
+            <td class="mono" style="text-align:right;font-weight:700;color:var(--bt-navy);">
+              ${{ "%.2f"|format(entry_total) }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-inbox d-block"></i>
+      No work logs have been submitted for your tasks yet.
+    </div>
+    {% endif %}
+  </div>
+
+</div><!-- /bt-page -->
+{% endblock %}

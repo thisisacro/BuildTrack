@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuildTrack — Login</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bt-orange:   #E8581A;
+      --bt-navy:     #0F1C2E;
+      --bt-navy-mid: #1A2F48;
+      --bt-navy-lt:  #243B55;
+      --bt-border:   #D1DCE6;
+      --bt-offwhite: #F3F6F9;
+      --bt-text-mid: #4A6070;
+      --font-main:   'IBM Plex Sans', sans-serif;
+      --font-mono:   'IBM Plex Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-main);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      background: var(--bt-navy);
+    }
+
+    /* Left panel */
+    .login-left {
+      flex: 1;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,.025) 0px,
+          rgba(255,255,255,.025) 1px,
+          transparent 1px,
+          transparent 60px
+        ),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255,255,255,.025) 0px,
+          rgba(255,255,255,.025) 1px,
+          transparent 1px,
+          transparent 60px
+        ),
+        var(--bt-navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-left::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      left: -80px;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,88,26,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .brand-block {
+      margin-bottom: 48px;
+    }
+    .brand-block .logo-text {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .brand-block .logo-text .tag {
+      background: var(--bt-orange);
+      font-size: 0.6rem;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .brand-block .tagline {
+      color: rgba(255,255,255,.45);
+      font-size: 0.88rem;
+      letter-spacing: 0.02em;
+    }
+    .feature-list { list-style: none; padding: 0; margin: 0; }
+    .feature-list li {
+      color: rgba(255,255,255,.55);
+      font-size: 0.83rem;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li i {
+      color: var(--bt-orange);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Right panel */
+    .login-right {
+      width: 440px;
+      background: var(--bt-offwhite);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 48px;
+    }
+    .login-right h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--bt-navy);
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .login-right .sub {
+      font-size: 0.8rem;
+      color: var(--bt-text-mid);
+      margin-bottom: 32px;
+    }
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bt-text-mid);
+      margin-bottom: 5px;
+    }
+    .form-control {
+      font-size: 0.88rem;
+      border: 1px solid var(--bt-border);
+      border-radius: 3px;
+      padding: 9px 12px;
+      background: #fff;
+    }
+    .form-control:focus {
+      border-color: var(--bt-orange);
+      box-shadow: 0 0 0 3px rgba(232,88,26,.12);
+    }
+    .btn-login {
+      width: 100%;
+      background: var(--bt-orange);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px;
+      border-radius: 3px;
+      margin-top: 8px;
+      transition: background .15s;
+      cursor: pointer;
+    }
+    .btn-login:hover { background: #C24610; }
+
+    .demo-creds {
+      margin-top: 28px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid var(--bt-border);
+      border-radius: 3px;
+      font-size: 0.78rem;
+    }
+    .demo-creds .label {
+      font-weight: 700;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bt-text-mid);
+      margin-bottom: 8px;
+    }
+    .demo-creds table { width: 100%; }
+    .demo-creds td {
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #333;
+    }
+    .demo-creds td:first-child { color: var(--bt-text-mid); font-family: inherit; font-size: 0.72rem; }
+    .demo-creds .role-chip {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 2px;
+    }
+    .chip-Manager    { background: #E8581A; color: #fff; }
+    .chip-Supervisor { background: #F5C842; color: #1a1a1a; }
+    .chip-Worker     { background: #6C8AA0; color: #fff; }
+
+    /* Flash */
+    .bt-alert { padding: 10px 14px; border-radius: 3px; font-size: 0.82rem;
+                font-weight: 500; display: flex; align-items: center;
+                gap: 8px; margin-bottom: 16px; }
+    .bt-alert-danger  { background: #F8D7DA; color: #721C24; border-left: 3px solid #DC3545; }
+    .bt-alert-success { background: #D4EDDA; color: #155724; border-left: 3px solid #28A745; }
+    .bt-alert-info    { background: #D1ECF1; color: #0C5460; border-left: 3px solid #17A2B8; }
+    .bt-alert-warning { background: #FFF3CD; color: #856404; border-left: 3px solid #FFC107; }
+
+    @media (max-width: 768px) {
+      .login-left { display: none; }
+      .login-right { width: 100%; padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-left">
+  <div class="brand-block">
+    <div class="logo-text">
+      <i class="bi bi-building-gear"></i>
+      BuildTrack
+      <span class="tag">Field Tool</span>
+    </div>
+    <p class="tagline">Civil Construction Activity Logger</p>
+  </div>
+
+  <ul class="feature-list">
+    <li><i class="bi bi-check2-circle"></i> Role-based dashboards for Managers, Supervisors & Workers</li>
+    <li><i class="bi bi-graph-up-arrow"></i> Real-time project cost tracking via stored procedures</li>
+    <li><i class="bi bi-boxes"></i> Automatic material stock deduction on work log entry</li>
+    <li><i class="bi bi-clipboard2-data"></i> Complete audit trail of all site activities</li>
+    <li><i class="bi bi-database-gear"></i> Normalized 5-table relational database</li>
+  </ul>
+</div>
+
+<div class="login-right">
+  <h2>Sign In</h2>
+  <p class="sub">Enter your credentials to access your dashboard.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="bt-alert bt-alert-{{ category }}">
+        {% if category == 'danger' %}<i class="bi bi-exclamation-triangle-fill"></i>
+        {% elif category == 'success' %}<i class="bi bi-check-circle-fill"></i>
+        {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+    <div class="mb-3">
+      <label class="form-label" for="username">Username</label>
+      <input
+        type="text"
+        class="form-control"
+        id="username"
+        name="username"
+        placeholder="e.g. jharris"
+        required
+        autofocus
+      />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="password">Password</label>
+      <input
+        type="password"
+        class="form-control"
+        id="password"
+        name="password"
+        placeholder="••••••••"
+        required
+      />
+    </div>
+    <button type="submit" class="btn-login">
+      <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+    </button>
+  </form>
+
+  <div class="demo-creds">
+    <div class="label">Demo Credentials</div>
+    <table>
+      <tr>
+        <td>Manager</td>
+        <td><span class="role-chip chip-Manager">MGR</span></td>
+        <td>jharris</td>
+        <td>pass123</td>
+      </tr>
+      <tr>
+        <td>Supervisor</td>
+        <td><span class="role-chip chip-Supervisor">SUP</span></td>
+        <td>mlopez</td>
+        <td>pass123</td>
+      </tr>
+      <tr>
+        <td>Worker</td>
+        <td><span class="role-chip chip-Worker">WRK</span></td>
+        <td>kwilson</td>
+        <td>pass123</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
