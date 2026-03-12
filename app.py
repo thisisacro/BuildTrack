@@ -23,7 +23,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "buildtrack-dev-secret-2024")
 DB_CONFIG = {
     "host":     os.environ.get("DB_HOST",   "localhost"),
     "user":     os.environ.get("DB_USER",   "root"),
-    "password": os.environ.get("DB_PASS",   ""),
+    "password": os.environ.get("DB_PASS",   "anup4015"),
     "database": os.environ.get("DB_NAME",   "buildtrack"),
     "cursorclass": pymysql.cursors.DictCursor,
     "autocommit": False,

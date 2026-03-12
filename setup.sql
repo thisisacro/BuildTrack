@@ -139,10 +139,10 @@ DELIMITER ;
 
 -- Users (1 Manager, 2 Supervisors, 3 Workers)
 INSERT INTO Users (username, password_hash, full_name, role, hourly_wage) VALUES
-('jharris',  'pass123', 'James Harris',    'Manager',    75.00),
-('mlopez',   'pass123', 'Maria Lopez',     'Supervisor', 45.00),
+('AnupS',    'pass123', 'Anup',            'Manager',    75.00),
+('SarDar',   'pass123', 'Darshan',         'Supervisor', 45.00),
 ('dpatel',   'pass123', 'Dev Patel',       'Supervisor', 45.00),
-('kwilson',  'pass123', 'Karen Wilson',    'Worker',     22.50),
+('Adithya',  'pass123', 'Adithya',         'Worker',     22.50),
 ('bthomas',  'pass123', 'Brian Thomas',    'Worker',     22.50),
 ('anguyen',  'pass123', 'Amy Nguyen',      'Worker',     20.00);
 
