@@ -101,9 +101,9 @@ Open your browser at: **http://localhost:5000**
 
 | Role       | Username  | Password |
 |------------|-----------|----------|
-| Manager    | jharris   | pass123  |
-| Supervisor | mlopez    | pass123  |
-| Supervisor | dpatel    | pass123  |
+| Manager    | AnupS   | pass123  |
+| Supervisor | SarDar    | pass123  |
+| Supervisor | Adithya    | pass123  |
 | Worker     | kwilson   | pass123  |
 | Worker     | bthomas   | pass123  |
 | Worker     | anguyen   | pass123  |
